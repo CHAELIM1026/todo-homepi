@@ -1965,9 +1965,9 @@ function wobSeg(a,b,amp){var fw=a[0]<b[0]||(a[0]===b[0]&&a[1]<b[1]),p=fw?a:b,q=f
 var ROUTES={},RSTYL={};
 for(var rk in ROUTES0){var r0=ROUTES0[rk],ro=[r0[0]],rsl=[];for(var ri=0;ri<r0.length-1;ri++){var sty=RSEGSTY[rk][ri];wobSeg(r0[ri],r0[ri+1],AMP[sty]).forEach(function(pt){ro.push(pt);rsl.push(sty)});ro.push(r0[ri+1]);rsl.push(sty)}ROUTES[rk]=ro;RSTYL[rk]=rsl}
 function homeF(){var q=P(HOME[0],HOME[1],0);return [q[0]*SC+58,q[1]*SC+6]}
-function walk(pts,done,flip){var W=$("wk2"),i=0,last=null;W.classList.add("walking");
+function walk(pts,done,flip,kms){var W=$("wk2"),i=0,last=null;W.classList.add("walking");
  (function go(){if(i>=pts.length){W.classList.remove("walking");W.style.transition="";if(done)done();return}
-  var g=pts[i++],d=last?Math.hypot(g[0]-last[0],g[1]-last[1]):40,ms=Math.max(80,d*6);if(flip&&last&&Math.abs(g[0]-last[0])>1)W.style.setProperty("--f",g[0]<last[0]?-1:1);last=g;
+  var g=pts[i++],d=last?Math.hypot(g[0]-last[0],g[1]-last[1]):40,ms=Math.max(60,d*(kms||6));if(flip&&last&&Math.abs(g[0]-last[0])>1)W.style.setProperty("--f",g[0]<last[0]?-1:1);last=g;
   W.style.transition="transform "+ms+"ms steps(10)";W.style.transform="translate("+(g[0]-70)+"px,"+(g[1]-58)+"px)";setTimeout(go,ms+20)})()}
 function goShop(k){if(wlk)return;if(deskOn()&&inBox){CB.classList.remove("hit");void CB.offsetWidth;CB.classList.add("hit");setTimeout(function(){CB.classList.remove("hit")},420);frToast("유리상자 안에서는 나갈 수 없어요. 먼저 '집순이' 버튼으로 캐릭터를 집으로 보내 주세요");return}wlk=1;if(isDk())$("wk2").classList.add("hm");var pts=(atShop?ROUTES[atShop].slice(0,-1).reverse():[]).concat(ROUTES[k]);pend=null;shopK=null;renderShop();
  walk(pts,function(){wlk=0;atShop=k;shopK=k;if(k==="hair")$("wk2").classList.remove("hm");renderShop()})}
@@ -2157,18 +2157,29 @@ function boxLay(){var dr0=document.querySelector(".dr"),lg=[document.querySelect
 function boxPt(){var r=$("cgl").getBoundingClientRect(),o=$("roomw").getBoundingClientRect();return [r.left+r.width/2-o.left,r.bottom-o.top-13]}
 function boxSnap(){var W=$("wk2"),g=boxPt();W.style.transition="none";W.style.setProperty("--f",1);W.style.transform="translate("+(g[0]-70)+"px,"+(g[1]-58)+"px)";void W.offsetWidth;W.style.transition=""}
 function cbSync(){if(!CB)return;$("cback").disabled=inBox||!!wlk;$("chome").disabled=!inBox||!!wlk}
+function arcPts(a,b,bulge){var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,c=[(a[0]+b[0])/2-dy/L*bulge,(a[1]+b[1])/2+dx/L*bulge],n=Math.max(4,Math.ceil(L/9)),o=[];for(var k=1;k<=n;k++){var t=k/n,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o}
 function breakOut(cb,open){wlk=1;cbSync();var W=$("wk2"),b=boxPt();CB.classList.remove("fix");
- function go(){W.style.setProperty("--f",1);walk([[b[0]+10,b[1]],[b[0]+50,b[1]],[52,144],[136,144],[136,138],homeF()],function(){inBox=false;place(HOME);cbSync();if(cb)cb()},true)}
+ function go(){W.style.setProperty("--f",1);walk([[b[0]+10,b[1]]].concat(arcPts([b[0]+10,b[1]],homeF(),-46)),function(){inBox=false;place(HOME);cbSync();if(cb)cb()},true,3.8)}
  if(open){CB.classList.add("opn");setTimeout(go,650);return}
  CB.classList.add("hit");
  setTimeout(function(){CB.classList.remove("hit");CB.classList.add("brk","shat");setTimeout(go,420)},360)}
 function backIn(){wlk=1;cbSync();var W=$("wk2"),b=boxPt();
- walk([[136,138],[136,144],[52,144],[b[0]+50,b[1]],[b[0],b[1]]],function(){W.style.setProperty("--f",1);if(CB.classList.contains("brk")){CB.classList.remove("brk");CB.classList.add("fix");setTimeout(function(){CB.classList.remove("fix","shat")},800)}setTimeout(function(){CB.classList.remove("opn")},250);inBox=true;wlk=0;cbSync()},true)}
+ walk(arcPts(homeF(),[b[0]+10,b[1]],46).concat([[b[0],b[1]]]),function(){W.style.setProperty("--f",1);if(CB.classList.contains("brk")){CB.classList.remove("brk");CB.classList.add("fix");setTimeout(function(){CB.classList.remove("fix","shat")},800)}setTimeout(function(){CB.classList.remove("opn")},250);inBox=true;wlk=0;cbSync()},true,3.8)}
 function toBox(){if(wlk||inBox||!deskOn())return;if(shopK||atShop){goHome(function(){backIn()});return}backIn()}
 function toHome(){if(wlk||!inBox||!deskOn())return;breakOut(function(){wlk=0;cbSync()},true)}
-function spotsWalk(done){var W=$("wk2"),spots=[[2.2,1.6],[1.6,3.4],[4.6,3.8],[4.4,2.2]].sort(function(){return Math.random()-.5}).slice(0,3).concat([HOME]),i=0,last=HOME;
- wm(true);
- (function go(){if(i>=spots.length){wm(false);W.style.transition="";$("wk3").style.transition="";if(done)done();return}var g=spots[i++];var fl=(g[0]-g[1])<(last[0]-last[1])?-1:1;W.style.setProperty("--f",fl);$("wk3").style.setProperty("--f",fl);var ms=Math.max(500,Math.round(Math.hypot(g[0]-last[0],g[1]-last[1])*420)),tr="transform "+ms+"ms linear";W.style.transition=tr;$("wk3").style.transition=tr;place(g);last=g;setTimeout(go,ms+250)})()}
+function spotsWalk(done){var W=$("wk2"),W3=$("wk3");wm(true);
+ var wp=[HOME],tries=0;while(wp.length<5&&tries++<200){var c=[1.7+Math.random()*2.9,1.7+Math.random()*2.3],l=wp[wp.length-1];if(Math.abs((c[0]-c[1])-(l[0]-l[1]))>.9&&Math.abs((c[0]+c[1])-(l[0]+l[1]))>.9)wp.push(c)}
+ wp.push(HOME);var ext=[wp[0]].concat(wp,[wp[wp.length-1]]),pts=[wp[0]],acc=[0];
+ for(var i=1;i<ext.length-2;i++){var p0=ext[i-1],p1=ext[i],p2=ext[i+1],p3=ext[i+2],n=Math.max(8,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])*8));
+  for(var k=1;k<=n;k++){var t=k/n,t2=t*t,t3=t2*t,q=[0,0];for(var j=0;j<2;j++)q[j]=.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);
+   var pr=pts[pts.length-1];acc.push(acc[acc.length-1]+Math.hypot(q[0]-pr[0],q[1]-pr[1]));pts.push(q)}}
+ var total=acc[acc.length-1],SPD=3.8,t0=null,idx=0,fl=1,lastX=pts[0][0]-pts[0][1];W.style.transition="none";W3.style.transition="none";
+ function fin(){W.style.transition="";W3.style.transition="";place(HOME);wm(false);if(done)done()}
+ function step(ts){if(t0===null)t0=ts;var d=(ts-t0)/1000*SPD;if(d>=total){fin();return}
+  while(idx<acc.length-2&&acc[idx+1]<d)idx++;var f=(d-acc[idx])/Math.max(1e-6,acc[idx+1]-acc[idx]),A=pts[idx],B=pts[idx+1],g=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],x=g[0]-g[1];
+  if(Math.abs(x-lastX)>.04){fl=x<lastX?-1:1;lastX=x;W.style.setProperty("--f",fl);W3.style.setProperty("--f",fl)}
+  place(g);requestAnimationFrame(step)}
+ requestAnimationFrame(step)}
 function roomWalk(){if(wlk)return;if(shopK||atShop){goHome(function(){roomWalk()});return}
  if(deskOn()&&inBox){breakOut(function(){spotsWalk(function(){backIn()})});return}
  wlk=1;spotsWalk(function(){wlk=0})}
