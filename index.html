@@ -2168,7 +2168,7 @@ function toBox(){if(wlk||inBox||!deskOn())return;if(shopK||atShop){goHome(functi
 function toHome(){if(wlk||!inBox||!deskOn())return;breakOut(function(){wlk=0;cbSync()},true)}
 function spotsWalk(done){var W=$("wk2"),spots=[[2.2,1.6],[1.6,3.4],[4.6,3.8],[4.4,2.2]].sort(function(){return Math.random()-.5}).slice(0,3).concat([HOME]),i=0,last=HOME;
  wm(true);
- (function go(){if(i>=spots.length){wm(false);if(done)done();return}var g=spots[i++];var fl=(g[0]-g[1])<(last[0]-last[1])?-1:1;W.style.setProperty("--f",fl);$("wk3").style.setProperty("--f",fl);place(g);last=g;setTimeout(go,950)})()}
+ (function go(){if(i>=spots.length){wm(false);W.style.transition="";$("wk3").style.transition="";if(done)done();return}var g=spots[i++];var fl=(g[0]-g[1])<(last[0]-last[1])?-1:1;W.style.setProperty("--f",fl);$("wk3").style.setProperty("--f",fl);var ms=Math.max(500,Math.round(Math.hypot(g[0]-last[0],g[1]-last[1])*420)),tr="transform "+ms+"ms linear";W.style.transition=tr;$("wk3").style.transition=tr;place(g);last=g;setTimeout(go,ms+250)})()}
 function roomWalk(){if(wlk)return;if(shopK||atShop){goHome(function(){roomWalk()});return}
  if(deskOn()&&inBox){breakOut(function(){spotsWalk(function(){backIn()})});return}
  wlk=1;spotsWalk(function(){wlk=0})}
